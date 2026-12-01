@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>MORO Signering</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: et rolig, formelt verktøy for signering i et møte
+   IDEA det signerte papiret på bordet: avtalen til venstre, signaturlinjene til høyre
+   PICTURE dokumentet selv (forhåndsvisning av sidene) og signaturfeltene som store skriveflater
+   COLOUR beige grunn fra MORO, grønn 027938 som hovedfarge, bronse 807150 som støtte
+   TYPE Source Sans 3 (MOROs egen skrift) for alt
+   LAYOUT laptop: dokument venstre, signering høyre; telefon: trinn under hverandre */
+:root{color-scheme:light dark;--bg:light-dark(#f4f0e8,#17150f);--card:light-dark(#ffffff,#221f17);--ink:light-dark(#1f1d18,#efe9dc);--mut:light-dark(#6b6455,#b3aa96);--line:light-dark(#d6cfc2,#3d382c);--g:light-dark(#027938,#4fc283);--gs:light-dark(#e4f0e6,#16301f);--b:light-dark(#807150,#c9b78c);--pad:light-dark(#fbfaf6,#1b1912)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:24px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--card);border-bottom:1px solid var(--line)}
+.head{display:flex;gap:16px;align-items:center}
+.head img{width:56px;height:56px;border-radius:50%;background:#fff}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.08;letter-spacing:-.02em;margin:0;color:var(--b)}
+.head p{margin:2px 0 0;color:var(--mut)}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.doc{position:sticky;top:16px}}
+.col{display:grid;gap:20px}
+.howto{background:var(--gs);padding-block:12px;font-size:15px}
+textarea{width:100%;font:13px/1.35 ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--pad);color:var(--ink);overflow-wrap:anywhere;resize:vertical}
+.warn{margin-top:16px;padding:12px 14px;border:1px solid var(--b);border-left:5px solid var(--b);border-radius:8px;background:var(--pad);font-size:15px}
+.warn h3{margin:0 0 6px;font-size:16px;color:var(--ink)}
+.warn p{margin:0 0 6px}
+.warn ol{margin:0;padding-left:20px}
+kbd{font:inherit;font-size:14px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--pad)}
+.prevsig{font-size:15px;color:var(--g);font-weight:600;margin:6px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:19px;margin:0 0 10px;color:var(--g);display:flex;gap:10px;align-items:baseline}
+h2 b{font-size:14px;color:var(--card);background:var(--g);border-radius:50%;width:24px;height:24px;display:inline-grid;place-items:center;flex:none}
+.drop{display:grid;place-items:center;text-align:center;border:2px dashed var(--line);border-radius:10px;padding:28px 12px;background:var(--pad);cursor:pointer}
+.drop:hover{border-color:var(--g)}
+.pages{max-height:70svh;overflow:auto;display:grid;gap:10px;background:var(--pad);padding:10px;border-radius:8px;border:1px solid var(--line)}
+.pages canvas{width:100%;height:auto;background:#fff;box-shadow:0 1px 3px #0002}
+.meta{font-size:14px;color:var(--mut);margin-top:8px;overflow-wrap:anywhere}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--pad);color:var(--ink)}
+input[type=text]:focus{outline:2px solid var(--g);outline-offset:1px}
+.signer{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.signer h3{margin:0;font-size:17px}
+.padbox{position:relative;margin-top:8px}
+.padbox canvas{display:block;width:100%;height:170px;background:var(--pad);border:1px solid var(--line);border-radius:8px;touch-action:none;cursor:crosshair}
+.padbox span{position:absolute;left:14px;right:14px;bottom:38px;border-bottom:1px solid var(--b);pointer-events:none}
+.padbox em{position:absolute;left:14px;bottom:12px;font-size:13px;color:var(--mut);pointer-events:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ok{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:15px}
+.ok input{width:20px;height:20px;margin-top:2px;accent-color:var(--g)}
+button{font:inherit;font-weight:600;border-radius:8px;padding:10px 16px;min-height:44px;border:1px solid var(--g);background:var(--g);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--g)}
+a.btn{display:inline-flex;align-items:center;font-weight:600;border-radius:8px;padding:10px 16px;min-height:44px;border:1px solid var(--g);background:var(--g);color:#fff;text-decoration:none}
+button:disabled{opacity:.45;cursor:not-allowed}
+.stamp{font-size:14px;color:var(--g);font-weight:600}
+.done{background:var(--gs);border-color:var(--g)}
+.note{font-size:14px;color:var(--mut)}
+.msg{margin-top:10px;font-size:15px}
+.err{color:#b3261e}
+.pages img{display:block;width:100%;height:auto;background:#fff;box-shadow:0 1px 3px #0002}
+#sview{scroll-margin-top:12px}
+@media print{
+  @page{size:A4;margin:0}
+  html,body{background:#fff!important;margin:0;padding:0}
+  body>*:not(#sviewband){display:none!important}
+  #sviewband,#sviewband .wrap,#sview{padding:0!important;margin:0!important;border:0!important;background:#fff!important;max-width:none}
+  #sview .noprint{display:none!important}
+  #spages{max-height:none;overflow:visible;background:none;border:0;padding:0;display:block;margin:0!important}
+  #spages img{box-shadow:none;width:100%;break-after:page;page-break-after:always}
+  #spages img:last-child{break-after:auto;page-break-after:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="band"><div class="wrap head">
+  <img id="logo" alt="MORO">
+  <div><h1>Signering av arbeidsavtale</h1><p>Mat- og Reiselivsbransjens Opplæringskontor · signer med finger eller musepeker</p></div>
+</div></header>
+
+
+<main class="band"><div class="wrap grid">
+  <section class="card doc">
+    <h2><b>1</b>Avtalen</h2>
+    <label class="drop" id="drop" for="file"><div><strong>Velg ferdig utfylt avtale (PDF)</strong><br><span class="note">Lagre Word-malen som PDF først. Filen forlater ikke denne enheten.</span></div></label>
+    <input type="file" id="file" accept="application/pdf" hidden>
+    <div id="pages" class="pages" hidden></div>
+    <div id="meta" class="meta"></div>
+  </section>
+
+  <div class="col">
+  <section class="card">
+    <h2><b>2</b>Sted og signaturer</h2>
+    <label for="sted">Sted</label>
+    <input type="text" id="sted" placeholder="F.eks. Grimstad" autocomplete="address-level2">
+    <p class="note">Skriv stedet der du signerer. Dato og klokkeslett settes automatisk.</p>
+    <div id="signers"></div>
+    <label class="ok" style="margin-top:14px"><input type="checkbox" id="useF"> Lærlingen er under 18 år, foresatte/verge signerer også</label>
+  </section>
+
+  <section class="card">
+    <h2><b>3</b>Signert eksemplar og kvittering</h2>
+    <p class="note">Begge parter signerer her, på samme enhet. Filen får et stempel nederst på hver side og en signaturside med kvittering (navn, tidspunkt, sted og dokumentets fingeravtrykk). </p>
+    <div class="row"><button id="make" disabled>Lag signert eksemplar</button><button class="ghost" id="reset">Start på nytt</button></div>
+    <div id="out" class="msg" role="status"></div>
+    <div class="warn" role="note">
+      <h3>Viktig: avtalen lagres ikke automatisk</h3>
+      <p>Lagre den signerte avtalen før du lukker siden, og send kopi til opplæringskontoret.</p>
+    </div>
+  </section>
+  </div>
+</div></main>
+<div class="band" id="sviewband" hidden style="padding-top:0"><div class="wrap">
+  <section class="card" id="sview" hidden>
+    <h2 class="noprint"><b>4</b>Det signerte eksemplaret</h2>
+    <p class="note noprint">Slik ser den signerte avtalen ut, med signaturside og kvittering til slutt.</p>
+    <div class="row noprint"><a id="openpdf" class="btn" target="_blank" rel="noopener">Åpne avtalen i ny fane</a><button class="ghost" id="print" type="button">Skriv ut</button></div>
+    
+    <div id="spages" class="pages" style="margin-top:10px"></div>
+  </section>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+{
+const LOGO = "data:image/jpeg;base64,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";
+document.getElementById('logo').src = LOGO;
+const $ = id => document.getElementById(id);
+const ROLES = [
+  { key: 'ag', title: 'Arbeidsgiver (lærebedrift)', hint: 'Navn på den som signerer for bedriften', extra: 'Stilling/rolle' },
+  { key: 'la', title: 'Arbeidstaker (lærling)', hint: 'Lærlingens fulle navn' },
+  { key: 'fo', title: 'Foresatte/verge', hint: 'Navn på foresatte/verge', optional: true },
+];
+const state = { pdf: null, name: '', hash: '', docId: '', pages: 0, origPages: 0, sig: {}, prev: {} };
+const KEY = 'MOROSign';
+try { $('sted').value = localStorage.getItem('moro-sted') || ''; } catch (e) {}
+$('sted').addEventListener('input', () => { try { localStorage.setItem('moro-sted', $('sted').value); } catch (e) {} update(); });
+
+// ---- Signaturfelt ----
+function pad(canvas, onChange) {
+  const ctx = canvas.getContext('2d'); let drawing = false, strokes = 0, last = null, paths = [];
+  function size() { const r = canvas.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    const img = strokes ? canvas.toDataURL() : null;
+    canvas.width = Math.round(r.width * d); canvas.height = Math.round(r.height * d);
+    ctx.setTransform(d, 0, 0, d, 0, 0); ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = '#14213d'; ctx.lineWidth = 2.4;
+    if (img) { const i = new Image(); i.onload = () => ctx.drawImage(i, 0, 0, r.width, r.height); i.src = img; } }
+  const ro = new ResizeObserver(size); ro.observe(canvas);
+  const pt = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  canvas.addEventListener('pointerdown', e => { if (canvas.dataset.locked) return; drawing = true; last = pt(e); paths.push([last.slice()]); canvas.setPointerCapture(e.pointerId);
+    ctx.beginPath(); ctx.arc(last[0], last[1], 1.2, 0, 7); ctx.fillStyle = '#14213d'; ctx.fill(); e.preventDefault(); });
+  canvas.addEventListener('pointermove', e => { if (!drawing) return; const p = pt(e);
+    ctx.lineWidth = e.pressure && e.pointerType === 'pen' ? 1.4 + e.pressure * 2.4 : 2.4;
+    ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); last = p;
+    const cur = paths[paths.length - 1], q = cur[cur.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) >= 2) cur.push(p.slice()); e.preventDefault(); });
+  const end = () => { if (drawing) { drawing = false; strokes++; const cur = paths[paths.length - 1]; if (cur && last) cur.push(last.slice()); onChange(); } };
+  canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+  return { clear() { ctx.clearRect(0, 0, canvas.width, canvas.height); strokes = 0; paths = []; onChange(); }, empty: () => strokes === 0,
+    paths: () => paths.map(s => s.map(([x, y]) => [Math.round(x), Math.round(y)])),
+    png() { return crop(canvas); } };
+}
+function crop(canvas) { // beskjær til streken
+      const ctx = canvas.getContext('2d'), { width: w, height: h } = canvas, d = ctx.getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = 0, y1 = 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      const m = 6, c = document.createElement('canvas'); c.width = Math.max(1, x1 - x0 + 2 * m); c.height = Math.max(1, y1 - y0 + 2 * m);
+      c.getContext('2d').drawImage(canvas, x0 - m, y0 - m, c.width, c.height, 0, 0, c.width, c.height); return c.toDataURL('image/png');
+}
+
+const pads = {};
+$('signers').innerHTML = ROLES.map(r => `
+  <div class="signer" id="s-${r.key}" ${r.optional ? 'hidden' : ''}>
+    <h3>${r.title}</h3>
+    <p class="prevsig" id="p-${r.key}" hidden></p>
+    <div id="f-${r.key}">
+    <label for="n-${r.key}">Navn</label><input type="text" id="n-${r.key}" placeholder="${r.hint}">
+    ${r.extra ? `<label for="x-${r.key}">${r.extra}</label><input type="text" id="x-${r.key}" placeholder="F.eks. daglig leder">` : ''}
+    <div class="padbox"><canvas id="c-${r.key}" aria-label="Signaturfelt ${r.title}"></canvas><span></span><em>Skriv signaturen her</em></div>
+    <label class="ok"><input type="checkbox" id="k-${r.key}"> Jeg har lest avtalen og godtar den</label>
+    <div class="row"><button id="b-${r.key}" disabled>Signer</button><button class="ghost" id="r-${r.key}">Tøm</button><span class="stamp" id="t-${r.key}"></span></div>
+    </div>
+  </div>`).join('');
+ROLES.forEach(r => {
+  pads[r.key] = pad($('c-' + r.key), update);
+  ['n-', 'k-', 'x-'].forEach(p => $(p + r.key)?.addEventListener('input', update));
+  $('b-' + r.key).addEventListener('click', () => sign(r.key));
+  $('r-' + r.key).addEventListener('click', () => unsign(r.key));
+});
+$('useF').addEventListener('change', () => { if (state.prev.fo) $('useF').checked = true; $('s-fo').hidden = !$('useF').checked; if (!$('useF').checked) unsign('fo'); update(); });
+
+const fmt = d => d.toLocaleString('nb-NO', { timeZone: 'Europe/Oslo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const lbl = r => r.title.split(' (')[0].toLowerCase();
+const active = () => ROLES.filter(r => !r.optional || $('useF').checked);
+function sign(k) {
+  const now = new Date();
+  state.sig[k] = { name: $('n-' + k).value.trim(), role: $('x-' + k)?.value.trim() || '', png: pads[k].png(), paths: pads[k].paths(), at: now, sted: $('sted').value.trim() };
+  $('c-' + k).dataset.locked = '1';
+  ['n-', 'x-', 'k-'].forEach(p => { if ($(p + k)) $(p + k).disabled = true; });
+  $('s-' + k).classList.add('done'); $('t-' + k).textContent = 'Signert ' + fmt(now); update();
+}
+function unsign(k) {
+  if (state.sig[k]?.via) { $('f-' + k).hidden = false; $('p-' + k).hidden = true; }
+  delete state.sig[k]; delete $('c-' + k).dataset.locked; pads[k].clear();
+  ['n-', 'x-', 'k-'].forEach(p => { if ($(p + k)) $(p + k).disabled = false; });
+  $('k-' + k).checked = false; $('s-' + k).classList.remove('done'); $('t-' + k).textContent = ''; update();
+}
+function update() {
+  ROLES.forEach(r => { $('b-' + r.key).disabled = !!state.sig[r.key] || !state.pdf || pads[r.key].empty() || !$('n-' + r.key).value.trim() || !$('k-' + r.key).checked || !$('sted').value.trim(); });
+  const done = k => state.sig[k] || state.prev[k], fresh = Object.keys(state.sig).length;
+  const missing = active().filter(r => !done(r.key));
+  $('make').disabled = !(state.pdf && fresh);
+  if (!state.pdf) $('out').textContent = 'Last opp avtalen (PDF) først.';
+  else if (!fresh && !$('sted').value.trim()) $('out').textContent = 'Fyll inn sted før du signerer.';
+  else if (!fresh) $('out').textContent = 'Signer i ditt felt. ' + (missing.length ? 'Mangler signatur fra: ' + missing.map(lbl).join(', ') + '.' : '');
+  else if (missing.length) $('out').textContent = 'Mangler signatur fra: ' + missing.map(lbl).join(', ') + '.';
+  else $('out').textContent = 'Alle har signert. Trykk Lag signert eksemplar, og lagre avtalen før du lukker siden.';
+}
+
+// ---- Last inn PDF ----
+$('file').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const buf = new Uint8Array(await f.arrayBuffer());
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', buf));
+  Object.keys(state.sig).forEach(unsign);
+  let d, meta = null;
+  try { d = await PDFLib.PDFDocument.load(buf, { ignoreEncryption: true }); }
+  catch (err) { state.pdf = null; $('meta').innerHTML = '<span class="err">Filen kunne ikke leses som PDF.</span>'; update(); return; }
+  try { const v = d.getInfoDict().lookup(PDFLib.PDFName.of(KEY)); if (v) meta = JSON.parse(v.decodeText()); } catch (err) { meta = null; }
+  state.pdf = buf; state.pages = d.getPageCount();
+  if (meta && meta.v === 1) {
+    Object.assign(state, { name: meta.name, hash: meta.hash, docId: meta.docId, origPages: meta.origPages, prev: {} });
+    meta.signers.forEach(x => state.prev[x.key] = { ...x, at: new Date(x.at) });
+    $('useF').checked = !!meta.needF || !!state.prev.fo;
+  } else {
+    state.name = f.name.replace(/\.pdf$/i, ''); state.hash = [...h].map(b => b.toString(16).padStart(2, '0')).join('');
+    state.docId = 'MORO-' + state.hash.slice(0, 10).toUpperCase(); state.origPages = state.pages; state.prev = {};
+  }
+  ROLES.forEach(r => { const p = state.prev[r.key];
+    $('p-' + r.key).hidden = !p; $('f-' + r.key).hidden = !!p; $('s-' + r.key).classList.toggle('done', !!p);
+    if (p) $('p-' + r.key).textContent = `Signert av ${p.name} ${fmt(p.at)}, ${p.sted}`; });
+  $('s-fo').hidden = !$('useF').checked;
+  $('drop').querySelector('strong').textContent = 'Bytt dokument';
+  const who = Object.values(state.prev).map(p => p.name).join(' og ');
+  $('meta').textContent = `${state.name} · ${state.origPages} sider · dokument-ID ${state.docId}` + (who ? ` · allerede signert av ${who}` : '');
+  preview(buf.slice(0)); update();
+});
+async function preview(buf) {
+  const box = $('pages'); box.innerHTML = ''; box.hidden = false;
+  try {
+    if (!window.pdfjsLib) throw 0;
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const doc = await pdfjsLib.getDocument({ data: buf }).promise;
+    for (let i = 1; i <= doc.numPages; i++) {
+      const page = await doc.getPage(i), vp = page.getViewport({ scale: 1.4 }), c = document.createElement('canvas');
+      c.width = vp.width; c.height = vp.height; box.appendChild(c);
+      await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    }
+  } catch (e) { box.innerHTML = '<p class="note" style="padding:8px">Forhåndsvisning er ikke tilgjengelig her. Les avtalen i en PDF-leser før signering.</p>'; }
+}
+
+let pdfUrl = '';
+async function showSigned(bytes) {
+  if (pdfUrl) URL.revokeObjectURL(pdfUrl); pdfUrl = URL.createObjectURL(new Blob([bytes.slice(0)], { type: 'application/pdf' })); $('openpdf').href = pdfUrl;
+  const box = $('spages'); box.innerHTML = ''; $('sview').hidden = false; $('sviewband').hidden = false;
+  try {
+    if (!window.pdfjsLib) throw 0;
+    const doc = await pdfjsLib.getDocument({ data: bytes }).promise;
+    for (let i = 1; i <= doc.numPages; i++) {
+      const page = await doc.getPage(i), vp = page.getViewport({ scale: 2 }), c = document.createElement('canvas');
+      c.width = vp.width; c.height = vp.height;
+      await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+      const img = new Image(); img.src = c.toDataURL('image/png'); img.alt = `Side ${i} av ${doc.numPages}`; box.appendChild(img);
+    }
+  } catch (e) { box.innerHTML = '<p class="note" style="padding:8px">Det signerte eksemplaret kunne ikke vises her.</p>'; }
+}
+
+// ---- Lag signert PDF ----
+$('make').addEventListener('click', async () => {
+  $('make').disabled = true; $('out').textContent = 'Lager signert PDF …';
+  try {
+    const { PDFDocument, StandardFonts, rgb } = PDFLib;
+    const doc = await PDFDocument.load(state.pdf, { ignoreEncryption: true });
+    const first = !Object.keys(state.prev).length;
+    while (doc.getPageCount() > state.origPages) doc.removePage(doc.getPageCount() - 1);
+    const font = await doc.embedFont(StandardFonts.Helvetica), bold = await doc.embedFont(StandardFonts.HelveticaBold);
+    const G = rgb(0.008, 0.475, 0.22), B = rgb(0.5, 0.443, 0.314), K = rgb(0.12, 0.11, 0.1), M = rgb(0.42, 0.39, 0.33);
+    const signers = ROLES.filter(r => state.sig[r.key] || state.prev[r.key]).map(r => ({ key: r.key, title: r.title, ...(state.sig[r.key] || state.prev[r.key]) }));
+    const missing = active().filter(r => !state.sig[r.key] && !state.prev[r.key]);
+    const lastAt = signers.map(s => s.at).sort((a, b) => b - a)[0];
+    const total = state.origPages + 1;
+    if (first) doc.getPages().forEach((p, i) => {
+      const { width } = p.getSize(); const t = `Signert elektronisk med MORO Signering  ·  Dokument-ID ${state.docId}  ·  Side ${i + 1} av ${total}  ·  Se signaturside`;
+      p.drawRectangle({ x: 0, y: 0, width, height: 16, color: rgb(0.894, 0.941, 0.902) });
+      p.drawText(t, { x: 24, y: 5, size: 7, font, color: G });
+    });
+    const pg = doc.addPage([595.28, 841.89]); let y = 790;
+    const logo = await doc.embedJpg(Uint8Array.from(atob(LOGO.split(',')[1]), ch => ch.charCodeAt(0)));
+    pg.drawImage(logo, { x: 48, y: y - 48, width: 54, height: 54 });
+    pg.drawText('Signaturside og kvittering', { x: 116, y: y - 18, size: 20, font: bold, color: B });
+    pg.drawText('Mat- og Reiselivsbransjens Opplæringskontor (org.nr. 974 524 988)', { x: 116, y: y - 36, size: 9.5, font, color: M });
+    y -= 82;
+    const line = (a, b) => { pg.drawText(a, { x: 48, y, size: 9.5, font: bold, color: K }); pg.drawText(b, { x: 170, y, size: 9.5, font, color: K }); y -= 15; };
+    line('Dokument', state.name.slice(0, 80)); line('Dokument-ID', state.docId); line('Sider i avtalen', String(total - 1));
+    line('Status', missing.length ? 'Venter på signatur fra ' + missing.map(lbl).join(', ') : 'Fullført ' + fmt(lastAt) + ' (norsk tid)');
+    pg.drawText('SHA-256 av originalfilen', { x: 48, y, size: 9.5, font: bold, color: K });
+    pg.drawText(state.hash, { x: 170, y, size: 7.4, font, color: K }); y -= 26;
+    for (const s of signers) {
+      pg.drawRectangle({ x: 48, y: y - 112, width: 499, height: 118, borderColor: rgb(0.84, 0.81, 0.76), borderWidth: 0.8 });
+      pg.drawText(s.title, { x: 60, y: y - 14, size: 11, font: bold, color: G });
+      const img = await doc.embedPng(s.png), sc = Math.min(220 / img.width, 70 / img.height);
+      pg.drawImage(img, { x: 60, y: y - 92, width: img.width * sc, height: img.height * sc });
+      pg.drawLine({ start: { x: 60, y: y - 96 }, end: { x: 290, y: y - 96 }, thickness: 0.6, color: B });
+      pg.drawText(s.name + (s.role ? ', ' + s.role : ''), { x: 60, y: y - 107, size: 9, font, color: K });
+      pg.drawText('Signert', { x: 320, y: y - 40, size: 9, font: bold, color: K });
+      pg.drawText(fmt(s.at), { x: 320, y: y - 54, size: 9, font, color: K });
+      pg.drawText('Sted: ' + s.sted, { x: 320, y: y - 68, size: 9, font, color: K });
+      pg.drawText('Har bekreftet å ha lest og godtatt avtalen', { x: 320, y: y - 82, size: 8, font, color: M });
+      if (s.via) pg.drawText('Signert på egen enhet, mottatt som signaturkode', { x: 320, y: y - 94, size: 8, font, color: M });
+      y -= 132;
+    }
+    const foot = ['Avtalen er signert med håndskrevet signatur på skjerm og regnes som en enkel elektronisk signatur. Identiteten er ikke kontrollert med BankID.',
+      'Fingeravtrykket (SHA-256) gjelder originalfilen før signering. Samme verdi på en senere kopi av originalen viser at teksten er uendret.',
+      'Signaturstempel nederst på hver side og denne kvitteringen er lagt til automatisk. Hver part skal ha et eksemplar.'];
+    y = Math.min(y, 120); foot.forEach(t => { pg.drawText(t, { x: 48, y, size: 7.6, font, color: M, maxWidth: 499 }); y -= 12; });
+    pg.drawRectangle({ x: 0, y: 0, width: 595.28, height: 16, color: rgb(0.894, 0.941, 0.902) });
+    pg.drawText(`Signert elektronisk med MORO Signering  ·  Dokument-ID ${state.docId}  ·  Side ${total} av ${total}`, { x: 24, y: 5, size: 7, font, color: G });
+    doc.setTitle(state.name + ' (signert)'); doc.setProducer('MORO signering'); doc.setModificationDate(lastAt);
+    const meta = { v: 1, name: state.name, hash: state.hash, docId: state.docId, origPages: state.origPages, needF: $('useF').checked,
+      signers: signers.map(s => ({ key: s.key, name: s.name, role: s.role, png: s.png, at: s.at.toISOString(), sted: s.sted, via: s.via || '' })) };
+    doc.getInfoDict().set(PDFLib.PDFName.of(KEY), PDFLib.PDFHexString.fromText(JSON.stringify(meta)));
+    const bytes = await doc.save(), filename = missing.length ? `${state.name} - signert av ${signers.map(s => lbl(s)).join(' og ')}.pdf` : `${state.name} - signert.pdf`;
+    const next = missing.length ? `Send filen videre til ${missing.map(lbl).join(', ')} sammen med lenken til denne siden.` : 'Avtalen er ferdig signert. Send kopi til opplæringskontoret.';
+    await showSigned(bytes.slice(0)); $('sview').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); a.download = filename; a.className = 'btn'; a.textContent = 'Last ned signert PDF';
+    const t = document.createElement('div'); t.style.marginTop = '8px'; t.textContent = `Filen «${filename}» lastes ned nå. ${next}`;
+    $('out').replaceChildren(a, t); a.click();
+  } catch (e) { console.error(e); $('out').innerHTML = '<span class="err">Noe gikk galt da PDF-en skulle lages. Prøv igjen, eller bruk en annen PDF.</span>'; }
+  $('make').disabled = false;
+});
+$('reset').addEventListener('click', () => { $('sview').hidden = true; $('sviewband').hidden = true; $('spages').innerHTML = ''; Object.keys(state.sig).forEach(unsign); ROLES.forEach(r => { pads[r.key].clear(); $('n-' + r.key).value = ''; if ($('x-' + r.key)) $('x-' + r.key).value = ''; });
+  state.pdf = null; state.prev = {}; ROLES.forEach(r => { $('p-' + r.key).hidden = true; $('f-' + r.key).hidden = false; $('s-' + r.key).classList.remove('done'); }); $('file').value = ''; $('pages').hidden = true; $('meta').textContent = ''; $('drop').querySelector('strong').textContent = 'Velg ferdig utfylt avtale (PDF)'; update(); });
+update();
+}
+</script>
+<script>document.getElementById('print').addEventListener('click', () => window.print());</script>
+</body>
+</html>
